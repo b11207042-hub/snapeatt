@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snapeat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6EFE7;--card:#FFFCF8;--ink:#4A3B32;--muted:#8A7667;--line:#E7DACB;--leaf:#9A6F4F;--leaf-d:#7B563A;--citrus:#B86F50;--berry:#B9777A;--sky:#9DB09A;--sun:#EBD9C3}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Segoe UI",system-ui,sans-serif;line-height:1.6;font-size:15px}
+.hidden{display:none!important}
+header{position:relative;overflow:hidden;background:#EADCCB;padding:16px 20px 62px;color:var(--ink)}
+.blob{position:absolute;border-radius:50%;pointer-events:none}
+.b1{width:280px;height:280px;right:-70px;top:-110px;background:#D8B898;opacity:.6}
+.b2{width:150px;height:150px;right:150px;bottom:-80px;background:#C9A4A0;opacity:.45}
+.b3{width:130px;height:130px;left:-45px;bottom:-55px;background:#A9B79F;opacity:.5}
+.mark{font-family:"Cormorant Garamond","Noto Serif TC",serif;font-style:italic;font-weight:600;font-size:clamp(2.4rem,9vw,3.6rem);line-height:1;margin:18px 0 10px;letter-spacing:.01em}
+.mark::after{content:"";display:block;width:56px;height:3px;border-radius:3px;background:var(--leaf);margin-top:12px}
+.tag1{font-family:"Noto Serif TC","Cormorant Garamond",serif;font-weight:500;font-size:1.05rem;margin:0 0 4px}
+.tag2{font-size:.88rem;color:var(--muted);margin:0}
+.wrap{max-width:980px;margin:0 auto;position:relative;z-index:1}
+.top{display:flex;justify-content:flex-end;align-items:center;gap:10px}
+.brand{font-weight:700;font-size:1.05rem}
+.lang{display:flex;background:rgba(74,59,50,.09);border-radius:99px;padding:3px}
+.lang button{border:0;background:none;color:var(--ink);font:inherit;font-size:.85rem;font-weight:700;padding:4px 12px;border-radius:99px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--leaf);color:#fff}
+nav{position:sticky;top:0;z-index:10;margin-top:-24px;padding:0 12px}
+.tabs{max-width:980px;margin:0 auto;background:var(--card);border-radius:22px;padding:6px;display:flex;gap:4px;box-shadow:0 8px 30px rgba(74,59,50,.12);overflow-x:auto}
+.tab{flex:1;min-width:max-content;border:0;background:none;padding:9px 14px;font-size:.9rem;border-radius:16px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}
+.tab{display:inline-flex;gap:7px;align-items:center;justify-content:center}
+.tab .ico{color:var(--leaf)}
+.tab[aria-selected=true]{background:var(--leaf);color:#fff}
+.tab[aria-selected=true] .ico{color:#fff}
+.ico{flex:none}
+.chip small{display:flex;gap:5px;justify-content:center;align-items:center}
+.chip .ico{color:var(--leaf-d)}
+.habit b{display:flex;gap:8px;align-items:center}
+.habit b .ico{color:var(--leaf)}
+.advice{display:flex;gap:8px;align-items:flex-start}
+.advice .ico{color:var(--leaf);margin-top:3px}
+.tab:focus-visible,.btn:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,.lang button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+main{max-width:980px;margin:0 auto;padding:26px 16px 60px}
+.panel{display:none}.panel.on{display:block}
+.card{background:var(--card);border-radius:24px;padding:22px;margin-bottom:18px;border:1px solid var(--line)}
+.card h2{margin:0 0 4px;font-size:1.15rem;font-family:"Noto Serif TC","Cormorant Garamond",serif;font-weight:700}
+.sub{color:var(--muted);margin:0 0 16px;font-size:.95rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}}
+.btn{border:0;border-radius:14px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;background:var(--leaf);color:#fff}
+.btn:hover{background:var(--leaf-d)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.alt{background:#F0E3D3;color:var(--leaf-d)}
+.btn.orange{background:var(--citrus)}
+.drop{border:3px dashed #D8C3AA;border-radius:20px;padding:26px;text-align:center;background:#FAF4EC;transition:.2s}
+.drop.dragover{background:#F1E4D3;border-color:var(--leaf)}
+.drop img{max-width:100%;max-height:260px;border-radius:16px}
+.drop .big{color:var(--leaf);line-height:0;margin-bottom:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.ringbox{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.ring{position:relative;width:170px;height:170px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:12;stroke-linecap:round}
+.ring .bg{stroke:#EFE3D4}
+.ring .fg{stroke:var(--leaf);transition:stroke-dashoffset .8s}
+.ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .mid b{font-size:2rem;line-height:1}
+.ring .mid span{font-size:.8rem;color:var(--muted)}
+.bars{flex:1;min-width:200px;display:grid;gap:12px}
+.bar .top2{display:flex;justify-content:space-between;font-size:.9rem;font-weight:500}
+.track{height:12px;background:#F0E6DA;border-radius:99px;overflow:hidden}
+.fill{height:100%;border-radius:99px;transition:width .6s}
+.c-p{background:var(--berry)}.c-c{background:var(--citrus)}.c-f{background:var(--sky)}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+@media(max-width:560px){.chips{grid-template-columns:repeat(2,1fr)}}
+.chip{border-radius:18px;padding:14px;text-align:center}
+.chip small{display:block;font-size:.85rem}
+.chip strong{font-size:1.4rem}
+.k1{background:#F5E8D3}.k2{background:#F2DCDA}.k3{background:#F3E3CB}.k4{background:#E1E8DD}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.tag{background:#F0E3D3;color:var(--leaf-d);border-radius:99px;padding:4px 12px;font-size:.9rem;font-weight:500}
+.advice{background:#F6EEDA;border-radius:16px;padding:14px 16px;margin:12px 0}
+.msg{margin-top:10px;font-size:.95rem;color:var(--muted);text-align:center}
+.msg.err{color:#A8454F}
+.log{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.log li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#FAF4EC;border-radius:14px;padding:10px 14px}
+.log button{border:0;background:none;color:var(--berry);font-size:1.2rem;cursor:pointer}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:grid;gap:4px;font-size:.9rem;font-weight:500}
+input,select{font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0}
+.stat{background:#F3EADF;border-radius:16px;padding:14px;text-align:center}
+.stat b{display:block;font-size:1.4rem}
+.stat small{color:var(--muted)}
+.meals{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.meal{border-radius:18px;padding:16px}
+.meal h3{margin:0;font-size:1.05rem}
+.meal .kc{font-weight:900;font-size:1.3rem}
+.meal p{margin:4px 0 0;font-size:.92rem}
+.m1{background:#F5E8D3}.m2{background:#E4EADF}.m3{background:#E1E8DD}.m4{background:#F2DCDA}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+@media(max-width:720px){.week{grid-template-columns:1fr 1fr}}
+.day{background:#FAF4EC;border:1px solid var(--line);border-radius:16px;padding:12px;font-size:.88rem}
+.day b{display:block;font-size:1rem;margin-bottom:2px}
+.day.rest{background:#EEE8EE}
+details{background:#fff;border:1px solid var(--line);border-radius:18px;padding:4px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:10px}
+summary::after{content:"＋";color:var(--leaf)}
+details[open] summary::after{content:"－"}
+details ol,details ul{margin:6px 0 10px;padding-left:22px}
+.badge{font-weight:500;font-size:.82rem;background:#F0E3D3;color:var(--leaf-d);border-radius:99px;padding:2px 10px;margin-left:8px}
+.warn{background:#F4E0DC;border-radius:12px;padding:10px 14px;margin:8px 0 14px;font-size:.92rem}
+.habit{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:16px;background:#FAF4EC;margin-bottom:10px;cursor:pointer;grid-template-columns:none}
+.habit input{width:22px;height:22px;margin-top:3px;accent-color:var(--leaf)}
+.habit b{display:block}
+.habit span{font-size:.9rem;color:var(--muted)}
+.note{font-size:.85rem;color:var(--muted);margin-top:16px}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 40px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.pill{border:2px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font:inherit;font-weight:500;cursor:pointer;color:var(--muted)}
+.pill[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.pill:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.fit{display:flex;gap:8px;align-items:center;margin:12px 0 4px}
+.fit input{width:20px;height:20px;accent-color:var(--leaf)}
+.dishes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:14px}
+.dish{border:1px solid var(--line);border-radius:20px;padding:16px;background:#fff}
+.dish h3{margin:0 0 6px;font-size:1.1rem}
+.macro{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.macro span{font-size:.82rem;border-radius:99px;padding:2px 10px;font-weight:500}
+.dish small{display:block;margin-top:8px;color:var(--muted)}
+.dish details{border:0;padding:0;margin:8px 0 0;background:none}
+.dish summary{padding:6px 0}
+.ok{font-weight:500;font-size:.82rem;background:#E4EADF;color:#4F6B4B;border-radius:99px;padding:2px 10px;margin-left:8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+  <div class="wrap">
+    <div class="top">
+      <div class="lang" role="group" aria-label="Language">
+      <button data-lang="zh" aria-pressed="true">中文</button>
+      <button data-lang="vi" aria-pressed="false">Tiếng Việt</button>
+    </div>
+    </div>
+    <h1 class="mark">Snapeat</h1>
+    <p class="tag1" data-zh="把每一餐，畫成生活的樣子" data-vi="Mỗi bữa ăn là một nét vẽ của cuộc sống">把每一餐，畫成生活的樣子</p>
+    <p class="tag2" data-zh="拍下餐點，看見營養，慢慢養成好習慣。" data-vi="Chụp món ăn, thấy dinh dưỡng, nuôi dần thói quen tốt.">拍下餐點，看見營養，慢慢養成好習慣。</p>
+  </div>
+</header>
+
+<nav><div class="tabs" role="tablist">
+  <button class="tab" role="tab" aria-selected="true" data-tab="scan" data-ico="scan"><span data-zh="掃描餐點" data-vi="Quét món ăn">掃描餐點</span></button>
+  <button class="tab" role="tab" aria-selected="false" data-tab="plan" data-ico="plan"><span data-zh="我的計畫" data-vi="Kế hoạch">我的計畫</span></button>
+  <button class="tab" role="tab" aria-selected="false" data-tab="food" data-ico="food"><span data-zh="料理推薦" data-vi="Gợi ý món ăn">料理推薦</span></button>
+  <button class="tab" role="tab" aria-selected="false" data-tab="move" data-ico="move"><span data-zh="運動指南" data-vi="Hướng dẫn tập">運動指南</span></button>
+  <button class="tab" role="tab" aria-selected="false" data-tab="habit" data-ico="habit"><span data-zh="每日習慣" data-vi="Thói quen">每日習慣</span></button>
+</div></nav>
+
+<main>
+<section class="panel on" id="scan">
+  <div class="grid2">
+    <div class="card">
+      <h2 data-zh="掃描你的餐點" data-vi="Quét món ăn của bạn">掃描你的餐點</h2>
+      <p class="sub" data-zh="上傳或拍攝食物照片，AI 會估算一人份的營養。" data-vi="Tải lên hoặc chụp ảnh món ăn, AI sẽ ước tính dinh dưỡng cho một khẩu phần.">上傳或拍攝食物照片，AI 會估算一人份的營養。</p>
+      <div class="drop" id="drop">
+        <div id="dropIdle"><div class="big" id="dropIcon"></div><p data-zh="把照片拖曳到這裡" data-vi="Kéo ảnh thả vào đây">把照片拖曳到這裡</p></div>
+        <img id="preview" class="hidden" alt="">
+      </div>
+      <div class="row">
+        <label class="btn alt" for="fileIn" data-zh="選擇照片" data-vi="Chọn ảnh">選擇照片</label>
+        <label class="btn alt" for="camIn" data-zh="拍照" data-vi="Chụp ảnh">拍照</label>
+        <button class="btn" id="go" disabled>開始分析</button>
+      </div>
+      <input id="fileIn" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      <input id="camIn" type="file" accept="image/*" capture="environment" hidden>
+      <p class="msg" id="msg"></p>
+    </div>
+    <div class="card">
+      <h2 data-zh="分析結果" data-vi="Kết quả phân tích">分析結果</h2>
+      <p class="sub" id="resSub"></p>
+      <div id="resBody"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 data-zh="今日攝取" data-vi="Hôm nay đã ăn">今日攝取</h2>
+    <p class="sub" data-zh="目標會依「我的計畫」自動更新。" data-vi="Mục tiêu tự cập nhật theo phần “Kế hoạch”.">目標會依「我的計畫」自動更新。</p>
+    <div class="ringbox">
+      <div class="ring">
+        <svg width="170" height="170" viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="ringFg" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+        <div class="mid"><b id="ringKcal">0</b><span id="ringGoal"></span></div>
+      </div>
+      <div class="bars" id="bars"></div>
+    </div>
+    <ul class="log" id="log"></ul>
+  </div>
+</section>
+
+<section class="panel" id="plan">
+  <div class="card">
+    <h2 data-zh="算出你的每日目標" data-vi="Tính mục tiêu mỗi ngày của bạn">算出你的每日目標</h2>
+    <p class="sub" data-zh="輸入基本資料，系統會估算熱量與三大營養素，並產生飲食與運動計畫。" data-vi="Nhập thông tin cơ bản, app sẽ ước tính calo, 3 nhóm chất chính và tạo kế hoạch ăn uống, tập luyện.">輸入基本資料，系統會估算熱量與三大營養素，並產生飲食與運動計畫。</p>
+    <div class="form">
+      <label><span data-zh="性別" data-vi="Giới tính">性別</span><select id="sex"><option value="f" data-zh="女" data-vi="Nữ">女</option><option value="m" data-zh="男" data-vi="Nam">男</option></select></label>
+      <label><span data-zh="年齡" data-vi="Tuổi">年齡</span><input id="age" type="number" min="14" max="90" value="25"></label>
+      <label><span data-zh="身高（cm）" data-vi="Chiều cao (cm)">身高（cm）</span><input id="ht" type="number" min="120" max="220" value="165"></label>
+      <label><span data-zh="體重（kg）" data-vi="Cân nặng (kg)">體重（kg）</span><input id="wt" type="number" min="30" max="200" value="60"></label>
+      <label><span data-zh="活動量" data-vi="Mức vận động">活動量</span><select id="act">
+        <option value="1.2" data-zh="久坐（幾乎不運動）" data-vi="Ít vận động (gần như không tập)">久坐（幾乎不運動）</option>
+        <option value="1.375" selected data-zh="輕度（每週 1–3 天）" data-vi="Nhẹ (1–3 buổi/tuần)">輕度（每週 1–3 天）</option>
+        <option value="1.55" data-zh="中度（每週 3–5 天）" data-vi="Vừa (3–5 buổi/tuần)">中度（每週 3–5 天）</option>
+        <option value="1.725" data-zh="高度（每週 6–7 天）" data-vi="Cao (6–7 buổi/tuần)">高度（每週 6–7 天）</option></select></label>
+      <label><span data-zh="目標" data-vi="Mục tiêu">目標</span><select id="goal">
+        <option value="lose" data-zh="減脂" data-vi="Giảm mỡ">減脂</option>
+        <option value="keep" selected data-zh="維持健康" data-vi="Duy trì sức khỏe">維持健康</option>
+        <option value="gain" data-zh="增肌" data-vi="Tăng cơ">增肌</option></select></label>
+    </div>
+    <div class="row" style="justify-content:flex-start"><button class="btn orange" id="calc" data-zh="產生我的計畫" data-vi="Tạo kế hoạch của tôi">產生我的計畫</button></div>
+    <div id="planOut" class="hidden">
+      <div class="stats" id="stats"></div>
+      <h2 style="margin-top:20px" data-zh="一日飲食安排" data-vi="Thực đơn một ngày">一日飲食安排</h2>
+      <p class="sub" data-zh="依目標熱量分配四餐，可替換成同類食物。" data-vi="Chia calo mục tiêu cho 4 bữa, có thể đổi sang món cùng nhóm.">依目標熱量分配四餐，可替換成同類食物。</p>
+      <div class="meals" id="meals"></div>
+      <h2 style="margin-top:26px" data-zh="每週運動安排" data-vi="Lịch tập mỗi tuần">每週運動安排</h2>
+      <p class="sub" data-zh="每週至少 150 分鐘中等強度有氧，加上 2 天肌力訓練。" data-vi="Tối thiểu 150 phút cardio cường độ vừa mỗi tuần, cộng 2 ngày tập sức mạnh.">每週至少 150 分鐘中等強度有氧，加上 2 天肌力訓練。</p>
+      <div class="week" id="week"></div>
+    </div>
+    <p class="note" data-zh="以上為依 Mifflin-St Jeor 公式的估算，僅供參考，不能取代醫師或營養師的建議。有慢性病、懷孕或飲食疾患者，請先諮詢專業人員。" data-vi="Đây là ước tính theo công thức Mifflin-St Jeor, chỉ mang tính tham khảo, không thay thế lời khuyên của bác sĩ hay chuyên gia dinh dưỡng. Nếu bạn có bệnh mạn tính, đang mang thai hoặc có rối loạn ăn uống, hãy hỏi chuyên gia trước.">以上為依 Mifflin-St Jeor 公式的估算，僅供參考，不能取代醫師或營養師的建議。有慢性病、懷孕或飲食疾患者，請先諮詢專業人員。</p>
+  </div>
+</section>
+
+<section class="panel" id="food">
+  <div class="card">
+    <h2 data-zh="營養料理推薦" data-vi="Gợi ý món ăn dinh dưỡng">營養料理推薦</h2>
+    <p class="sub" data-zh="依目標與餐別挑選，附上食材與簡單做法。數值為一人份估算。" data-vi="Chọn theo mục tiêu và bữa ăn, kèm nguyên liệu và cách làm đơn giản. Số liệu ước tính cho một khẩu phần.">依目標與餐別挑選，附上食材與簡單做法。數值為一人份估算。</p>
+    <div id="foodFilters"></div>
+    <div class="dishes" id="foodList"></div>
+    <p class="note" data-zh="實際熱量會因食材品牌、份量與烹調用油而不同；有食物過敏請自行替換食材。" data-vi="Calo thực tế thay đổi theo nhãn hiệu, khẩu phần và lượng dầu khi nấu. Nếu dị ứng thực phẩm, hãy tự thay nguyên liệu phù hợp.">實際熱量會因食材品牌、份量與烹調用油而不同；有食物過敏請自行替換食材。</p>
+  </div>
+</section>
+
+<section class="panel" id="move">
+  <div class="card">
+    <h2 data-zh="基礎動作教學" data-vi="Hướng dẫn động tác cơ bản">基礎動作教學</h2>
+    <p class="sub" data-zh="姿勢比次數重要。先用輕重量或徒手做對，再慢慢增加。" data-vi="Tư thế quan trọng hơn số lần. Hãy làm đúng với tạ nhẹ hoặc tay không trước, rồi tăng dần.">姿勢比次數重要。先用輕重量或徒手做對，再慢慢增加。</p>
+    <div class="warn" data-zh="運動前先動態熱身 5 分鐘；若出現尖銳疼痛、頭暈或胸悶，請立即停止並就醫。" data-vi="Khởi động động 5 phút trước khi tập. Nếu đau nhói, chóng mặt hoặc tức ngực, hãy dừng ngay và đi khám.">運動前先動態熱身 5 分鐘；若出現尖銳疼痛、頭暈或胸悶，請立即停止並就醫。</div>
+    <div id="exList"></div>
+  </div>
+</section>
+
+<section class="panel" id="habit">
+  <div class="card">
+    <h2 data-zh="今天的健康習慣" data-vi="Thói quen sống khỏe hôm nay">今天的健康習慣</h2>
+    <p class="sub" data-zh="小事天天做，比偶爾拚命更有用。" data-vi="Việc nhỏ làm mỗi ngày hiệu quả hơn thỉnh thoảng cố gắng thật nhiều.">小事天天做，比偶爾拚命更有用。</p>
+    <div class="track" style="height:16px"><div class="fill" id="hFill" style="background:var(--leaf);width:0"></div></div>
+    <p class="msg" id="hMsg" style="text-align:left"></p>
+    <div id="hList"></div>
+  </div>
+  <div class="card">
+    <h2 data-zh="長期養成的好習慣" data-vi="Thói quen tốt cần nuôi dưỡng lâu dài">長期養成的好習慣</h2>
+    <div class="tags" id="longHabits" style="gap:10px"></div>
+  </div>
+</section>
+</main>
+<footer data-zh="Snapeat · 營養數值為 AI 估算，會因份量與烹調方式而不同。" data-vi="Snapeat · Số liệu dinh dưỡng do AI ước tính, có thể khác theo khẩu phần và cách chế biến.">Snapeat · 營養數值為 AI 估算，會因份量與烹調方式而不同。</footer>
+
+<script>
+const WORKER_URL="https://restless-sunset-60f5.b11207042.workers.dev";
+
+const $=s=>document.querySelector(s);
+const $$=s=>document.querySelectorAll(s);
+const h=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n};
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+const d0=new Date(),TODAY=d0.getFullYear()+"-"+(d0.getMonth()+1)+"-"+d0.getDate();
+
+/* ---------- icons (brown line icons) ---------- */
+const IC={
+  scan:'<path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
+  plan:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  food:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1.5-3 4-3 7h3v11"/>',
+  dumbbell:'<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
+  habit:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>',
+  bowl:'<path d="M3 11h18a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8z"/><path d="M8 7c0-1 1-1.5 1-2.5M12 7c0-1 1-1.5 1-2.5M16 7c0-1 1-1.5 1-2.5"/>',
+  flame:'<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',
+  egg:'<path d="M12 3c3 0 6 5.5 6 9.5a6 6 0 0 1-12 0C6 8.5 9 3 12 3z"/>',
+  wheat:'<path d="M12 21V8M12 8c-2-1-3-3-3-5 2 0 3 1 3 3M12 8c2-1 3-3 3-5-2 0-3 1-3 3M12 14c-2-1-4-1-5-3 2-1 4 0 5 1M12 14c2-1 4-1 5-3-2-1-4 0-5 1"/>',
+  drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+  glass:'<path d="M7 4h10l-1.2 15a1.5 1.5 0 0 1-1.5 1.4H9.7a1.5 1.5 0 0 1-1.5-1.4L7 4z"/><path d="M7.6 10h8.8"/>',
+  leaf:'<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14M5 19c3-4 6-7 9-9"/>',
+  route:'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/>',
+  moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  cup:'<path d="M6 7h12l-1.3 13H7.3L6 7zM5 7h14M12 7l2-4h3"/>',
+  spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>'
+};
+IC.move=IC.dumbbell;
+function icon(name,size=18){
+  const v=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  v.setAttribute("viewBox","0 0 24 24");v.setAttribute("width",size);v.setAttribute("height",size);
+  v.setAttribute("fill","none");v.setAttribute("stroke","currentColor");v.setAttribute("stroke-width","1.8");
+  v.setAttribute("stroke-linecap","round");v.setAttribute("stroke-linejoin","round");v.setAttribute("aria-hidden","true");
+  v.setAttribute("class","ico");v.innerHTML=IC[name]||"";return v;
+}
+$$(".tab").forEach(b=>b.prepend(icon(b.dataset.ico,18)));
+$("#dropIcon").append(icon("bowl",46));
+
+/* ---------- language ---------- */
+let lang=store.get("lang",(navigator.language||"").toLowerCase().startsWith("vi")?"vi":"zh");
+const tr=(zh,vi)=>lang==="vi"?vi:zh;
+const P=pair=>pair[lang==="vi"?1:0];
+
+function applyLang(){
+  document.documentElement.lang=lang==="vi"?"vi":"zh-Hant";
+  $$("[data-zh]").forEach(e=>{e.textContent=e.dataset[lang]});
+  $$("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
+  $("#preview").alt=tr("已選擇的食物照片","Ảnh món ăn đã chọn");
+  renderGo();renderMsg();renderResult();renderToday();renderHabits();renderEx();renderLong();
+  if(lastPlan)renderPlan();
+}
+$$("[data-lang]").forEach(b=>b.addEventListener("click",()=>{lang=b.dataset.lang;store.set("lang",lang);applyLang()}));
+
+/* ---------- tabs ---------- */
+$$(".tab").forEach(b=>b.addEventListener("click",()=>{
+  $$(".tab").forEach(t=>t.setAttribute("aria-selected",t===b));
+  $$(".panel").forEach(p=>p.classList.toggle("on",p.id===b.dataset.tab));
+  window.scrollTo({top:0,behavior:"smooth"});
+}));
+
+/* ---------- state ---------- */
+let goals=store.get("goals",{kcal:2000,p:100,c:250,f:65});
+let log=store.get("log:"+TODAY,[]);
+let portion=1;const sc=v=>Math.round(v*portion*10)/10;
+let file=null,url=null,busy=false,lastData=null,lastResult=null,notFood=false,lastPlan=null;
+let msgState={pair:["支援 JPG、PNG、WEBP，10MB 以內。","Hỗ trợ JPG, PNG, WEBP, tối đa 10MB."],err:false};
+
+/* ---------- today ---------- */
+function renderToday(){
+  const t=log.reduce((a,m)=>({kcal:a.kcal+m.kcal,p:a.p+m.p,c:a.c+m.c,f:a.f+m.f}),{kcal:0,p:0,c:0,f:0});
+  $("#ringKcal").textContent=Math.round(t.kcal);
+  $("#ringGoal").textContent="/ "+goals.kcal+" kcal";
+  $("#ringFg").style.strokeDashoffset=326.7*(1-Math.min(1,t.kcal/goals.kcal));
+  $("#ringFg").style.stroke=t.kcal>goals.kcal*1.05?"var(--berry)":"var(--leaf)";
+  const bars=$("#bars");bars.replaceChildren();
+  [[["蛋白質","Đạm (protein)"],"p","c-p"],[["碳水化合物","Tinh bột (carb)"],"c","c-c"],[["脂肪","Chất béo"],"f","c-f"]].forEach(([n,k,cl])=>{
+    const bar=h("div","bar"),top=h("div","top2"),tk=h("div","track"),fl=h("div","fill "+cl);
+    top.append(h("span","",P(n)),h("span","",Math.round(t[k])+" / "+goals[k]+" g"));
+    fl.style.width=Math.min(100,t[k]/goals[k]*100)+"%";
+    tk.append(fl);bar.append(top,tk);bars.append(bar);
+  });
+  const ul=$("#log");ul.replaceChildren();
+  log.forEach((m,i)=>{
+    const li=h("li"),x=h("button","","✕");
+    x.setAttribute("aria-label",tr("刪除 ","Xóa ")+m.name);
+    x.onclick=()=>{log.splice(i,1);store.set("log:"+TODAY,log);renderToday()};
+    li.append(h("span","",m.name+"　"+Math.round(m.kcal)+" kcal"),x);ul.append(li);
+  });
+  renderFood();
+}
+
+/* ---------- scan ---------- */
+function setMsg(zh,vi,err){msgState={pair:[zh,vi],err:!!err};renderMsg()}
+function renderMsg(){const m=$("#msg");m.textContent=P(msgState.pair);m.classList.toggle("err",msgState.err)}
+function renderGo(){$("#go").textContent=busy?tr("分析中…","Đang phân tích…"):tr("開始分析","Bắt đầu phân tích")}
+
+function useFile(f){
+  if(!f)return;
+  if(!["image/jpeg","image/png","image/webp"].includes(f.type)){setMsg("請選擇 JPG、PNG 或 WEBP 圖片。","Vui lòng chọn ảnh JPG, PNG hoặc WEBP.",true);return}
+  if(f.size>10*1024*1024){setMsg("圖片超過 10MB，請換一張。","Ảnh vượt quá 10MB, hãy chọn ảnh khác.",true);return}
+  file=f;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);
+  $("#preview").src=url;$("#preview").classList.remove("hidden");$("#dropIdle").classList.add("hidden");
+  $("#go").disabled=false;setMsg("已選擇："+f.name,"Đã chọn: "+f.name);
+}
+$("#fileIn").onchange=e=>useFile(e.target.files[0]);
+$("#camIn").onchange=e=>useFile(e.target.files[0]);
+const dz=$("#drop");
+["dragenter","dragover"].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add("dragover")}));
+["dragleave","drop"].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove("dragover")}));
+dz.addEventListener("drop",e=>useFile(e.dataTransfer.files[0]));
+
+function shrink(f,max=1024){
+  return new Promise((ok,no)=>{
+    const img=new Image(),u=URL.createObjectURL(f);
+    img.onload=()=>{
+      const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");
+      c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+      ok(c.toDataURL("image/jpeg",.85).split(",")[1]);
+    };
+    img.onerror=()=>no(new Error(tr("圖片讀取失敗，請重新選擇。","Không đọc được ảnh, hãy chọn lại.")));img.src=u;
+  });
+}
+
+$("#go").onclick=async()=>{
+  if(!file||busy)return;
+  busy=true;$("#go").disabled=true;renderGo();
+  setMsg("AI 正在辨識食物，請稍候…","AI đang nhận diện món ăn, vui lòng đợi…");
+  try{
+    const imageBase64=await shrink(file);
+    const r=await fetch(WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({imageBase64,mimeType:"image/jpeg",lang})});
+    const data=await r.json();
+    if(!r.ok)throw new Error(data.error||tr("分析失敗，請稍後再試。","Phân tích thất bại, vui lòng thử lại sau."));
+    showResult(data);setMsg("分析完成！","Phân tích xong!");
+  }catch(e){const m=e.message||"";setMsg(m||"發生錯誤，請稍後再試。",m||"Đã xảy ra lỗi, vui lòng thử lại.",true)}
+  finally{busy=false;$("#go").disabled=!file;renderGo()}
+};
+
+function num(v){const n=Number(v);return Number.isFinite(n)?Math.round(n*10)/10:0}
+function showResult(d){
+  lastData=d;portion=1;
+  const name=String(d.food_name||"");
+  notFood=name.includes("無法辨識")||name.toLowerCase().includes("không nhận diện");
+  lastResult=notFood?null:{name:name||tr("餐點","Món ăn"),kcal:num(d.calories),p:num(d.protein),c:num(d.carbs),f:num(d.fat)};
+  renderResult();
+}
+function renderResult(){
+  const body=$("#resBody");body.replaceChildren();
+  if(!lastData){$("#resSub").textContent=tr("還沒有結果，先上傳一張餐點照片。","Chưa có kết quả, hãy tải lên một ảnh món ăn.");return}
+  if(notFood){$("#resSub").textContent=tr("這張照片看起來不是食物，換一張更清楚的試試。","Ảnh này có vẻ không phải món ăn, hãy thử ảnh rõ hơn.");return}
+  const d=lastData,b0=lastResult,r={name:b0.name,kcal:sc(b0.kcal),p:sc(b0.p),c:sc(b0.c),f:sc(b0.f)};
+  $("#resSub").textContent=tr("一人份估算","Ước tính cho một khẩu phần");
+  body.append(h("h3","",r.name));
+  body.append(h("small","",tr("調整份量（AI 估算可能偏差）","Điều chỉnh khẩu phần (AI có thể ước tính lệch)")));
+  const pr=h("div","pills");pr.style.marginTop="6px";
+  [[.5,"½"],[.75,"¾"],[1,"1×"],[1.5,"1.5×"],[2,"2×"]].forEach(([v,l])=>{
+    const b=h("button","pill",l);b.setAttribute("aria-pressed",v===portion);
+    b.onclick=()=>{portion=v;renderResult()};pr.append(b);
+  });
+  body.append(pr);
+  const chips=h("div","chips");
+  [["flame",tr("熱量","Calo"),r.kcal+" kcal","k1"],["egg",tr("蛋白質","Đạm"),r.p+" g","k2"],["wheat",tr("碳水","Tinh bột"),r.c+" g","k3"],["drop",tr("脂肪","Chất béo"),r.f+" g","k4"]].forEach(([ic,l,v,c])=>{
+    const x=h("div","chip "+c),sm=h("small");sm.append(icon(ic,16),document.createTextNode(l));
+    x.append(sm,h("strong","",v));chips.append(x);
+  });
+  body.append(chips);
+  let ing=d.ingredients;if(typeof ing==="string")ing=ing.split(/[、,，]/);
+  if(Array.isArray(ing)&&ing.length){const t=h("div","tags");ing.forEach(i=>{if(String(i).trim())t.append(h("span","tag",String(i).trim()))});body.append(t)}
+  if(d.health_score)body.append(h("p","",tr("健康評分：","Điểm sức khỏe: ")+String(d.health_score)));
+  if(d.advice){const a=h("div","advice");a.append(icon("spark",16),h("span","",String(d.advice)));body.append(a)}
+  const add=h("button","btn",tr("加入今日紀錄","Thêm vào nhật ký hôm nay"));
+  add.onclick=()=>{log.push({...r,name:r.name+(portion!==1?" ×"+portion:"")});store.set("log:"+TODAY,log);renderToday();add.disabled=true;add.textContent=tr("已加入","Đã thêm")};
+  body.append(add);
+  body.append(h("p","note",tr("提示：AI 結果會以掃描當下選擇的語言顯示，要換語言請重新分析。","Lưu ý: kết quả AI hiển thị theo ngôn ngữ lúc quét, muốn đổi ngôn ngữ hãy phân tích lại.")));
+}
+
+/* ---------- plan ---------- */
+const MEALS=[
+  [["早餐","Bữa sáng"],.25,"m1",["無糖豆漿＋蛋＋全麥吐司或燕麥，加一份水果","Sữa đậu nành không đường, trứng, bánh mì nguyên cám hoặc yến mạch, thêm một phần trái cây"]],
+  [["午餐","Bữa trưa"],.35,"m2",["半碗到一碗飯，一掌心雞胸／魚／豆腐，兩份以上蔬菜","Nửa đến một chén cơm, một lòng bàn tay ức gà/cá/đậu hũ, từ hai phần rau trở lên"]],
+  [["晚餐","Bữa tối"],.30,"m3",["清蒸或烤的蛋白質，大量青菜，地瓜或糙米少量","Đạm hấp hoặc nướng, nhiều rau xanh, một ít khoai lang hoặc gạo lứt"]],
+  [["點心","Bữa phụ"],.10,"m4",["無糖優格、一小把堅果或一份水果","Sữa chua không đường, một nắm hạt nhỏ hoặc một phần trái cây"]]
+];
+const WEEK={
+  lose:[["快走或慢跑 40 分","Đi bộ nhanh hoặc chạy nhẹ 40 phút"],["全身肌力 40 分","Sức mạnh toàn thân 40 phút"],["休息或散步","Nghỉ hoặc đi dạo"],["快走或騎車 40 分","Đi bộ nhanh hoặc đạp xe 40 phút"],["全身肌力 40 分","Sức mạnh toàn thân 40 phút"],["戶外健行 60 分","Đi bộ đường dài 60 phút"],["休息、伸展","Nghỉ, giãn cơ"]],
+  keep:[["快走 30 分","Đi bộ nhanh 30 phút"],["全身肌力 30 分","Sức mạnh toàn thân 30 phút"],["休息或瑜伽","Nghỉ hoặc yoga"],["慢跑或騎車 30 分","Chạy nhẹ hoặc đạp xe 30 phút"],["全身肌力 30 分","Sức mạnh toàn thân 30 phút"],["球類／健行 60 分","Chơi bóng / đi bộ đường dài 60 phút"],["休息、伸展","Nghỉ, giãn cơ"]],
+  gain:[["上肢＋核心肌力","Tập thân trên + core"],["下肢肌力","Tập chân"],["休息或散步","Nghỉ hoặc đi dạo"],["上肢肌力","Tập thân trên"],["下肢＋臀肌力","Tập chân + mông"],["輕有氧 30 分","Cardio nhẹ 30 phút"],["休息、伸展","Nghỉ, giãn cơ"]]
+};
+const REST=[2,6];
+const DAYS=[["週一","Thứ 2"],["週二","Thứ 3"],["週三","Thứ 4"],["週四","Thứ 5"],["週五","Thứ 6"],["週六","Thứ 7"],["週日","Chủ nhật"]];
+
+$("#calc").onclick=()=>{
+  const sex=$("#sex").value,age=+$("#age").value,ht=+$("#ht").value,wt=+$("#wt").value,act=+$("#act").value,goal=$("#goal").value;
+  if(!(age>0&&ht>0&&wt>0))return;
+  const bmr=10*wt+6.25*ht-5*age+(sex==="m"?5:-161);
+  const tdee=bmr*act;
+  let kcal=goal==="lose"?tdee-400:goal==="gain"?tdee+300:tdee;
+  kcal=Math.round(Math.max(kcal,sex==="m"?1500:1200)/10)*10;
+  const p=Math.round(wt*(goal==="gain"?1.8:goal==="lose"?1.6:1.3));
+  const f=Math.round(kcal*.25/9);
+  const c=Math.max(0,Math.round((kcal-p*4-f*9)/4));
+  goals={kcal,p,c,f};store.set("goals",goals);foodGoal=goal;
+  lastPlan={kcal,p,c,f,bmr,bmi:wt/Math.pow(ht/100,2),goal};
+  renderToday();renderPlan();
+  $("#planOut").classList.remove("hidden");
+  $("#planOut").scrollIntoView({behavior:"smooth",block:"start"});
+};
+function renderPlan(){
+  const {kcal,p,c,f,bmr,bmi,goal}=lastPlan;
+  const bt=bmi<18.5?["偏瘦","Gầy"]:bmi<24?["正常","Bình thường"]:bmi<27?["過重","Thừa cân"]:["肥胖","Béo phì"];
+  const st=$("#stats");st.replaceChildren();
+  [[["每日目標熱量","Calo mục tiêu/ngày"],kcal+" kcal"],[["基礎代謝 BMR","Trao đổi chất cơ bản (BMR)"],Math.round(bmr)+" kcal"],[["蛋白質","Đạm"],p+" g"],[["碳水化合物","Tinh bột"],c+" g"],[["脂肪","Chất béo"],f+" g"],[["BMI","BMI"],bmi.toFixed(1)+" ("+P(bt)+")"]].forEach(([l,v])=>{
+    const s=h("div","stat");s.append(h("b","",v),h("small","",P(l)));st.append(s);
+  });
+  const ml=$("#meals");ml.replaceChildren();
+  MEALS.forEach(([n,r,cl,t])=>{
+    const m=h("div","meal "+cl);m.append(h("h3","",P(n)),h("div","kc",Math.round(kcal*r)+" kcal"),h("p","",P(t)));ml.append(m);
+  });
+  const wk=$("#week");wk.replaceChildren();
+  WEEK[goal].forEach((t,i)=>{
+    const d=h("div","day"+(REST.includes(i)||i===6?" rest":""));d.append(h("b","",P(DAYS[i])),h("span","",P(t)));wk.append(d);
+  });
+}
+
+/* ---------- exercises ---------- */
+const EX=[
+  {n:["深蹲","Squat (gánh đùi)"],p:["下肢","Chân"],d:["3 組 × 10–15 次","3 hiệp × 10–15 lần"],
+   s:[["雙腳與肩同寬，腳尖微外開","吸氣，臀部像要坐椅子般向後下沉","膝蓋對準腳尖方向，背部保持挺直","大腿接近與地面平行後，腳跟踩地站起"],["Hai chân rộng bằng vai, mũi chân hơi xoay ra ngoài","Hít vào, đẩy mông ra sau như ngồi xuống ghế","Đầu gối hướng cùng chiều mũi chân, lưng thẳng","Hạ đến khi đùi gần song song mặt đất, rồi đạp gót chân đứng lên"]],
+   e:[["膝蓋內夾","腳跟離地","駝背或過度彎腰"],["Đầu gối khép vào trong","Gót chân nhấc lên","Gù lưng hoặc cúi người quá nhiều"]]},
+  {n:["伏地挺身","Hít đất"],p:["上肢／核心","Thân trên / core"],d:["3 組 × 8–12 次（可先跪姿）","3 hiệp × 8–12 lần (có thể bắt đầu bằng tư thế quỳ)"],
+   s:[["雙手略寬於肩，身體從頭到腳成一直線","收緊腹部與臀部","手肘約 45 度向後彎，胸口靠近地面","吐氣推起，手肘不要完全鎖死"],["Hai tay rộng hơn vai một chút, thân người thẳng từ đầu đến gót","Siết bụng và mông","Gập khuỷu tay khoảng 45 độ ra sau, hạ ngực gần sát sàn","Thở ra đẩy lên, không khóa cứng khuỷu tay"]],
+   e:[["腰部塌下","手肘向外張開成 90 度","頭部前伸"],["Võng lưng","Khuỷu tay mở ngang 90 độ","Đầu thò về phía trước"]]},
+  {n:["棒式","Plank"],p:["核心","Core"],d:["3 組 × 20–45 秒","3 hiệp × 20–45 giây"],
+   s:[["前臂撐地，手肘在肩膀正下方","身體成一直線，收腹夾臀","眼睛看地面，保持自然呼吸"],["Chống cẳng tay xuống sàn, khuỷu tay ngay dưới vai","Thân thẳng, siết bụng và mông","Nhìn xuống sàn, thở tự nhiên"]],
+   e:[["臀部翹太高","腰部下沉","憋氣"],["Nhô mông quá cao","Võng lưng","Nín thở"]]},
+  {n:["弓箭步","Lunge (bước chân)"],p:["下肢／臀","Chân / mông"],d:["每側 3 組 × 8–10 次","Mỗi bên 3 hiệp × 8–10 lần"],
+   s:[["站直，一腳向前跨一大步","兩膝同時彎到約 90 度，後膝靠近地面","重心在前腳，上身保持直立","前腳用力蹬地回到起始位置"],["Đứng thẳng, bước một chân ra trước một bước dài","Gập cả hai gối khoảng 90 độ, gối sau gần chạm sàn","Dồn trọng tâm lên chân trước, thân người thẳng","Đạp chân trước về vị trí ban đầu"]],
+   e:[["前膝超過腳尖太多","身體左右搖晃","步幅太小"],["Gối trước vượt mũi chân quá xa","Người lắc sang hai bên","Bước quá ngắn"]]},
+  {n:["臀橋","Cầu mông (glute bridge)"],p:["臀／後側鏈","Mông / chuỗi sau"],d:["3 組 × 12–15 次","3 hiệp × 12–15 lần"],
+   s:[["仰躺屈膝，雙腳踩地與髖同寬","腹部收緊，臀部用力向上抬","頂點時肩膀到膝蓋成一直線，停 1–2 秒","慢慢放下，不要用腰部代償"],["Nằm ngửa co gối, hai bàn chân đặt sàn rộng bằng hông","Siết bụng, dùng lực mông nâng hông lên","Ở điểm cao nhất vai đến gối thành một đường thẳng, giữ 1–2 giây","Hạ xuống từ từ, không dùng lưng dưới để bù lực"]],
+   e:[["下背過度拱起","用腳尖而非腳跟施力"],["Ưỡn lưng dưới quá mức","Đạp bằng mũi chân thay vì gót chân"]]},
+  {n:["快走／慢跑","Đi bộ nhanh / chạy nhẹ"],p:["有氧","Cardio"],d:["每次 30–45 分鐘，微喘但能說話","30–45 phút mỗi lần, hơi thở dốc nhưng vẫn nói được"],
+   s:[["先慢走 5 分鐘熱身","上身放鬆，眼睛看前方，擺臂自然","步伐輕、腳掌中段落地","結束後慢走 5 分鐘並伸展小腿與大腿"],["Đi bộ chậm 5 phút để khởi động","Thân trên thả lỏng, nhìn về phía trước, vung tay tự nhiên","Bước nhẹ, tiếp đất bằng giữa bàn chân","Kết thúc bằng đi chậm 5 phút và giãn cơ bắp chân, đùi"]],
+   e:[["步幅過大","聳肩緊繃","一開始就太快"],["Sải bước quá dài","Nhún vai, căng cứng","Bắt đầu quá nhanh"]]}
+];
+function renderEx(){
+  const box=$("#exList");box.replaceChildren();
+  EX.forEach(x=>{
+    const d=document.createElement("details"),s=document.createElement("summary");
+    const l=h("span","",P(x.n));l.append(h("span","badge",P(x.p)));
+    s.append(l,h("span","",P(x.d)));d.append(s);
+    d.append(h("b","",tr("正確做法","Cách làm đúng")));
+    const ol=h("ol");x.s[lang==="vi"?1:0].forEach(t=>ol.append(h("li","",t)));d.append(ol);
+    d.append(h("b","",tr("常見錯誤","Lỗi thường gặp")));
+    const ul=h("ul");x.e[lang==="vi"?1:0].forEach(t=>ul.append(h("li","",t)));d.append(ul);
+    box.append(d);
+  });
+}
+
+/* ---------- dish suggestions ---------- */
+const D=(n,g,m,k,p,c,f,iz,iv,hz,hv)=>({n,g,m,k,p,c,f,i:[iz.split("|"),iv.split("|")],h:[hz.split("|"),hv.split("|")]});
+const DISHES=[
+  D(["雞胸藜麥沙拉","Salad ức gà quinoa"],["lose","keep"],"l",380,38,32,10,
+    "雞胸肉 120g|藜麥 40g（乾）|小黃瓜|番茄|生菜|橄欖油 1 茶匙|檸檬汁",
+    "Ức gà 120g|Quinoa 40g (khô)|Dưa leo|Cà chua|Xà lách|Dầu ô liu 1 muỗng cà phê|Nước cốt chanh",
+    "雞胸水煮或香煎至熟，切片|藜麥煮熟放涼|蔬菜切塊拌入，淋橄欖油與檸檬汁",
+    "Luộc hoặc áp chảo ức gà đến chín, thái lát|Nấu chín quinoa, để nguội|Trộn rau đã cắt, rưới dầu ô liu và nước cốt chanh"),
+  D(["清蒸鱸魚佐青菜","Cá vược hấp rau xanh"],["lose","keep","gain"],"d",320,36,14,12,
+    "鱸魚 150g|薑絲|蔥|青江菜 150g|醬油 1 茶匙|香油少許",
+    "Cá vược 150g|Gừng sợi|Hành lá|Cải thìa 150g|Nước tương 1 muỗng cà phê|Chút dầu mè",
+    "魚身鋪薑絲，大火蒸 8–10 分鐘|青菜燙熟|淋上醬油與香油，撒蔥花",
+    "Rải gừng lên cá, hấp lửa lớn 8–10 phút|Luộc chín rau|Rưới nước tương và dầu mè, rắc hành lá"),
+  D(["蔬菜蛋餅（全麥）","Bánh trứng rau nguyên cám"],["lose","keep"],"b",300,16,32,12,
+    "全麥餅皮 1 張|雞蛋 2 顆|高麗菜絲|紅蘿蔔絲|少許油",
+    "Bánh tráng nguyên cám 1 tờ|Trứng gà 2 quả|Bắp cải thái sợi|Cà rốt bào sợi|Một ít dầu",
+    "蛋打散，加入菜絲拌勻|平底鍋薄油，放餅皮倒入蛋液|煎熟後捲起切段",
+    "Đánh trứng, trộn rau thái sợi|Tráng chút dầu, đặt bánh rồi đổ trứng lên|Chiên chín, cuộn lại và cắt khúc"),
+  D(["燕麥優格水果杯","Yến mạch sữa chua trái cây"],["lose","keep"],"b",280,15,42,6,
+    "燕麥片 40g|無糖優格 150g|藍莓或香蕉|奇亞籽 1 茶匙",
+    "Yến mạch 40g|Sữa chua không đường 150g|Việt quất hoặc chuối|Hạt chia 1 muỗng cà phê",
+    "燕麥前一晚用牛奶或水泡軟|疊上優格|放上水果與奇亞籽",
+    "Ngâm yến mạch với sữa hoặc nước từ tối hôm trước|Cho sữa chua lên trên|Thêm trái cây và hạt chia"),
+  D(["鮭魚地瓜飯","Cá hồi khoai lang"],["gain","keep"],"d",520,34,52,18,
+    "鮭魚 130g|地瓜 150g|花椰菜 100g|橄欖油 1 茶匙",
+    "Cá hồi 130g|Khoai lang 150g|Bông cải xanh 100g|Dầu ô liu 1 muỗng cà phê",
+    "地瓜切塊蒸或烤 20 分鐘|鮭魚用少許油煎或烤熟|花椰菜燙熟，一起擺盤",
+    "Hấp hoặc nướng khoai lang cắt khối 20 phút|Áp chảo hoặc nướng cá hồi với ít dầu|Luộc bông cải, bày chung ra đĩa"),
+  D(["牛肉蔬菜糙米飯","Cơm gạo lứt bò xào rau"],["gain"],"l",600,38,70,16,
+    "瘦牛肉 120g|糙米飯 1 碗|青椒|洋蔥|蒜末|醬油少許",
+    "Thịt bò nạc 120g|Cơm gạo lứt 1 chén|Ớt chuông|Hành tây|Tỏi băm|Chút nước tương",
+    "牛肉切條，用醬油醃 10 分鐘|蒜末爆香，下洋蔥與青椒炒軟|加入牛肉快炒至熟，配糙米飯",
+    "Thái bò thành sợi, ướp nước tương 10 phút|Phi thơm tỏi, xào hành tây và ớt chuông cho mềm|Cho bò vào xào nhanh đến chín, ăn cùng cơm gạo lứt"),
+  D(["豆腐蔬菜湯","Canh đậu hũ rau củ"],["lose"],"d",180,14,14,8,
+    "板豆腐 1/2 塊|香菇|白菜|蔥|薑片",
+    "Đậu hũ 1/2 miếng|Nấm hương|Cải thảo|Hành lá|Gừng lát",
+    "水煮開，放薑片與香菇|下白菜煮軟|加入豆腐煮 3 分鐘，撒蔥花",
+    "Đun sôi nước, cho gừng và nấm hương|Thêm cải thảo nấu mềm|Cho đậu hũ nấu 3 phút, rắc hành lá"),
+  D(["越式涼拌雞絲","Gỏi gà bắp cải"],["lose","keep"],"l",330,32,20,12,
+    "雞胸肉 120g|高麗菜絲|紅蘿蔔|香菜|花生碎 1 湯匙|魚露、檸檬汁、少許糖",
+    "Ức gà 120g|Bắp cải thái sợi|Cà rốt|Rau mùi|Đậu phộng giã 1 muỗng canh|Nước mắm, chanh, chút đường",
+    "雞胸煮熟後撕成絲|蔬菜絲與雞絲拌勻|用魚露、檸檬汁、糖調醬淋上，撒花生碎",
+    "Luộc ức gà rồi xé sợi|Trộn rau thái sợi với gà|Pha nước mắm, chanh, đường rưới lên, rắc đậu phộng"),
+  D(["酪梨水煮蛋吐司","Bánh mì nguyên cám bơ trứng"],["gain","keep"],"b",400,18,34,22,
+    "全麥吐司 2 片|酪梨 1/2 顆|水煮蛋 1 顆|黑胡椒|檸檬汁少許",
+    "Bánh mì nguyên cám 2 lát|Bơ 1/2 quả|Trứng luộc 1 quả|Tiêu đen|Chút nước cốt chanh",
+    "吐司烤至微酥|酪梨壓成泥，加檸檬汁與黑胡椒|抹在吐司上，擺上切片水煮蛋",
+    "Nướng bánh mì giòn nhẹ|Nghiền bơ, thêm chanh và tiêu|Phết lên bánh, xếp trứng luộc cắt lát"),
+  D(["毛豆堅果點心","Đậu nành edamame & hạt"],["lose","keep","gain"],"s",200,12,14,10,
+    "毛豆 100g|無調味綜合堅果 15g|海鹽少許",
+    "Đậu nành edamame 100g|Hạt mix không gia vị 15g|Chút muối biển",
+    "毛豆水煮 5 分鐘撈起|撒少許海鹽|搭配堅果一起吃",
+    "Luộc edamame 5 phút rồi vớt ra|Rắc chút muối biển|Ăn kèm hạt"),
+  D(["香蕉花生醬蛋白飲","Sinh tố chuối bơ đậu phộng"],["gain"],"s",350,25,40,10,
+    "香蕉 1 根|牛奶或豆漿 250ml|花生醬 1 湯匙|乳清蛋白 1 勺（可省略）",
+    "Chuối 1 quả|Sữa hoặc sữa đậu nành 250ml|Bơ đậu phộng 1 muỗng canh|Whey protein 1 muỗng (có thể bỏ)",
+    "所有材料放入果汁機|打 30–40 秒至滑順|喝之前可加冰塊",
+    "Cho tất cả vào máy xay|Xay 30–40 giây đến khi mịn|Thêm đá nếu thích"),
+  D(["地瓜茶葉蛋","Khoai lang & trứng trà"],["lose","keep"],"s",220,8,34,5,
+    "小地瓜 120g|茶葉蛋 1 顆",
+    "Khoai lang nhỏ 120g|Trứng trà 1 quả",
+    "地瓜蒸或烤至軟|搭配茶葉蛋|適合當下午點心",
+    "Hấp hoặc nướng khoai lang cho mềm|Ăn cùng trứng trà|Hợp làm bữa phụ buổi chiều")
+];
+const GOAL_TABS=[["all",["全部目標","Mọi mục tiêu"]],["lose",["減脂","Giảm mỡ"]],["keep",["維持","Duy trì"]],["gain",["增肌","Tăng cơ"]]];
+const MEAL_TABS=[["all",["全部餐別","Mọi bữa"]],["b",["早餐","Bữa sáng"]],["l",["午餐","Bữa trưa"]],["d",["晚餐","Bữa tối"]],["s",["點心","Bữa phụ"]]];
+let foodGoal="all",foodMeal="all",foodFit=false;
+function pills(arr,cur,set){
+  const w=h("div","pills");
+  arr.forEach(([k,l])=>{const b=h("button","pill",P(l));b.setAttribute("aria-pressed",k===cur);b.onclick=()=>{set(k);renderFood()};w.append(b)});
+  return w;
+}
+function renderFood(){
+  const box=$("#foodFilters");if(!box)return;
+  const eaten=log.reduce((a,m)=>a+m.kcal,0),remain=Math.max(0,Math.round(goals.kcal-eaten));
+  box.replaceChildren(pills(GOAL_TABS,foodGoal,k=>{foodGoal=k}),pills(MEAL_TABS,foodMeal,k=>{foodMeal=k}));
+  const fit=h("label","fit"),cb=document.createElement("input");
+  cb.type="checkbox";cb.checked=foodFit;cb.onchange=()=>{foodFit=cb.checked;renderFood()};
+  fit.append(cb,h("span","",tr("只看符合今日剩餘熱量（還剩 "+remain+" kcal）","Chỉ hiện món vừa với calo còn lại hôm nay (còn "+remain+" kcal)")));
+  box.append(fit);
+  const list=$("#foodList");list.replaceChildren();
+  const items=DISHES.filter(d=>(foodGoal==="all"||d.g.includes(foodGoal))&&(foodMeal==="all"||d.m===foodMeal)&&(!foodFit||d.k<=remain));
+  if(!items.length){list.append(h("p","msg",tr("沒有符合條件的料理，試試放寬篩選。","Không có món phù hợp, hãy thử nới bộ lọc.")));return}
+  const mlab=Object.fromEntries(MEAL_TABS);
+  const i=lang==="vi"?1:0;
+  items.forEach(d=>{
+    const c=h("div","dish"),t=h("h3","",P(d.n));
+    t.append(h("span","badge",P(mlab[d.m])));
+    if(eaten>0&&d.k<=remain)t.append(h("span","ok",tr("✓ 符合剩餘","✓ Vừa calo còn lại")));
+    c.append(t);
+    const mc=h("div","macro");
+    [[d.k+" kcal","#F5E8D3"],[tr("蛋白質 ","Đạm ")+d.p+"g","#F2DCDA"],[tr("碳水 ","Tinh bột ")+d.c+"g","#F3E3CB"],[tr("脂肪 ","Béo ")+d.f+"g","#E1E8DD"]].forEach(([x,bg])=>{const sp=h("span","",x);sp.style.background=bg;mc.append(sp)});
+    c.append(mc,h("small","",tr("食材","Nguyên liệu")));
+    const tg=h("div","tags");d.i[i].forEach(x=>tg.append(h("span","tag",x)));c.append(tg);
+    const dt=document.createElement("details"),sm=document.createElement("summary");
+    sm.append(h("span","",tr("簡單做法","Cách làm đơn giản")));dt.append(sm);
+    const ol=h("ol");d.h[i].forEach(x=>ol.append(h("li","",x)));dt.append(ol);
+    c.append(dt);list.append(c);
+  });
+}
+
+/* ---------- habits ---------- */
+const HABITS=[
+  ["glass",["喝水 2000 ml","Uống 2000 ml nước"],["分成多次，隨身帶水壺","Chia nhiều lần, mang theo bình nước"]],
+  ["leaf",["吃 5 份蔬果","Ăn 5 phần rau củ quả"],["每餐至少一個拳頭大的蔬菜","Mỗi bữa ít nhất một nắm tay rau"]],
+  ["route",["走滿 8000 步","Đi đủ 8000 bước"],["可分散在通勤、午休、飯後","Chia nhỏ khi đi làm, nghỉ trưa, sau bữa ăn"]],
+  ["dumbbell",["完成今天的運動","Hoàn thành buổi tập hôm nay"],["計畫上的那一項就好","Chỉ cần đúng mục trong kế hoạch"]],
+  ["moon",["睡滿 7–8 小時","Ngủ đủ 7–8 tiếng"],["固定時間上床","Đi ngủ đúng giờ mỗi ngày"]],
+  ["cup",["避開含糖飲料","Tránh đồ uống có đường"],["改喝水或無糖茶","Đổi sang nước lọc hoặc trà không đường"]]
+];
+const LONG=[["固定時間起床","Dậy đúng giờ mỗi ngày"],["三餐定時","Ăn ba bữa đúng giờ"],["減少含糖飲料","Giảm đồ uống có đường"],["每小時起身動一動","Mỗi giờ đứng dậy vận động một chút"],["睡前 1 小時少看螢幕","Hạn chế màn hình 1 giờ trước khi ngủ"],["每週備餐一次","Chuẩn bị đồ ăn trước mỗi tuần"]];
+function renderLong(){const b=$("#longHabits");b.replaceChildren();LONG.forEach(t=>b.append(h("span","tag",P(t))))}
+let hs=store.get("habits:"+TODAY,{});
+function renderHabits(){
+  const box=$("#hList");box.replaceChildren();
+  let done=0;
+  HABITS.forEach(([ic,t,s],i)=>{
+    const lb=h("label","habit"),cb=document.createElement("input");
+    cb.type="checkbox";cb.checked=!!hs[i];if(cb.checked)done++;
+    cb.onchange=()=>{hs[i]=cb.checked;store.set("habits:"+TODAY,hs);renderHabits()};
+    const w=h("div");const bb=h("b");bb.append(icon(ic,18),document.createTextNode(P(t)));w.append(bb,h("span","",P(s)));lb.append(cb,w);box.append(lb);
+  });
+  $("#hFill").style.width=(done/HABITS.length*100)+"%";
+  const all=done===HABITS.length;
+  $("#hMsg").textContent=tr("今天完成 "+done+" / "+HABITS.length+" 項"+(all?"，太棒了！":""),"Hôm nay hoàn thành "+done+" / "+HABITS.length+" mục"+(all?", tuyệt vời!":""));
+}
+
+applyLang();
+</script>
+</body>
+</html>
